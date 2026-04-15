@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BD Script Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#08090d;--bg2:#0f1018;--bg3:#161820;--card:#1a1c26;--card2:#20222e;
+    --border:#2a2d3e;--border2:#353848;
+    --neon:#7c5cfc;--neon2:#a78bfa;--neon3:#c4b5fd;
+    --cyan:#22d3ee;--pink:#f472b6;
+    --text:#e8e9f0;--text2:#9499b0;--text3:#6b7091;
+    --green:#22c55e;--red:#ef4444;--amber:#f59e0b;
+  }
+  body{font-family:'Exo 2',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+  
+  /* SCROLLBAR */
+  ::-webkit-scrollbar{width:6px}
+  ::-webkit-scrollbar-track{background:var(--bg2)}
+  ::-webkit-scrollbar-thumb{background:var(--neon);border-radius:3px}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:100;background:rgba(8,9,13,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:12px;cursor:pointer}
+  .logo img{width:38px;height:38px;object-fit:contain}
+  .logo-text{font-family:'Rajdhani',sans-serif;font-size:1.4rem;font-weight:700;background:linear-gradient(135deg,var(--neon2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .nav-links{display:flex;gap:0.25rem}
+  .nav-link{padding:0.4rem 0.9rem;border-radius:6px;cursor:pointer;font-size:0.85rem;color:var(--text2);transition:all 0.2s;border:none;background:none}
+  .nav-link:hover{color:var(--text);background:var(--bg3)}
+  .nav-link.active{color:var(--neon2);background:rgba(124,92,252,0.12)}
+  .nav-right{display:flex;align-items:center;gap:10px}
+  .cart-btn{display:flex;align-items:center;gap:6px;padding:0.4rem 0.9rem;background:rgba(124,92,252,0.15);border:1px solid rgba(124,92,252,0.4);border-radius:8px;cursor:pointer;font-size:0.85rem;color:var(--neon2);transition:all 0.2s}
+  .cart-btn:hover{background:rgba(124,92,252,0.25)}
+  .cart-count{background:var(--neon);color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700}
+  .admin-btn{padding:0.4rem 0.9rem;background:rgba(34,211,238,0.1);border:1px solid rgba(34,211,238,0.3);border-radius:8px;cursor:pointer;font-size:0.85rem;color:var(--cyan);transition:all 0.2s}
+  .admin-btn:hover{background:rgba(34,211,238,0.2)}
+
+  /* PAGES */
+  .page{display:none;min-height:calc(100vh - 64px)}
+  .page.active{display:block}
+
+  /* HERO */
+  .hero{padding:4rem 2rem 3rem;text-align:center;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;top:-50%;left:50%;transform:translateX(-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(124,92,252,0.08) 0%,transparent 70%);pointer-events:none}
+  .hero h1{font-family:'Rajdhani',sans-serif;font-size:3rem;font-weight:700;margin-bottom:0.5rem;line-height:1.1}
+  .hero h1 span{background:linear-gradient(135deg,var(--neon2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .hero p{color:var(--text2);font-size:1rem;max-width:500px;margin:0 auto 2rem}
+  .hero-stats{display:flex;justify-content:center;gap:2rem;flex-wrap:wrap}
+  .stat{text-align:center}
+  .stat-num{font-family:'Rajdhani',sans-serif;font-size:1.8rem;font-weight:700;color:var(--neon2)}
+  .stat-label{font-size:0.75rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+
+  /* CATEGORY TABS */
+  .cats{padding:0 2rem 1.5rem;display:flex;gap:0.5rem;flex-wrap:wrap}
+  .cat-tab{display:flex;align-items:center;gap:6px;padding:0.5rem 1rem;border-radius:8px;cursor:pointer;border:1px solid var(--border);background:var(--card);font-size:0.85rem;color:var(--text2);transition:all 0.2s}
+  .cat-tab:hover{border-color:var(--neon);color:var(--text)}
+  .cat-tab.active{background:rgba(124,92,252,0.15);border-color:var(--neon);color:var(--neon2)}
+  .cat-icon{font-size:14px}
+
+  /* PRODUCTS GRID */
+  .products-section{padding:0 2rem 3rem}
+  .section-title{font-family:'Rajdhani',sans-serif;font-size:1.3rem;font-weight:600;color:var(--text);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+  .section-title::before{content:'';display:block;width:3px;height:1.2rem;background:linear-gradient(var(--neon),var(--cyan));border-radius:2px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+  
+  .product-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:all 0.25s;position:relative}
+  .product-card:hover{border-color:rgba(124,92,252,0.5);transform:translateY(-2px);box-shadow:0 8px 32px rgba(124,92,252,0.15)}
+  .product-img{height:140px;background:linear-gradient(135deg,var(--bg3),var(--card2));display:flex;align-items:center;justify-content:center;font-size:2.5rem;position:relative;overflow:hidden}
+  .product-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 60%,rgba(0,0,0,0.3))}
+  .product-badge{position:absolute;top:8px;right:8px;padding:3px 8px;border-radius:4px;font-size:0.7rem;font-weight:600;z-index:1}
+  .badge-new{background:rgba(34,211,238,0.2);color:var(--cyan);border:1px solid rgba(34,211,238,0.4)}
+  .badge-hot{background:rgba(244,114,182,0.2);color:var(--pink);border:1px solid rgba(244,114,182,0.4)}
+  .badge-sale{background:rgba(239,68,68,0.2);color:var(--red);border:1px solid rgba(239,68,68,0.4)}
+  .product-info{padding:0.9rem}
+  .product-cat-tag{font-size:0.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+  .product-name{font-family:'Rajdhani',sans-serif;font-size:1.05rem;font-weight:600;color:var(--text);margin-bottom:4px}
+  .product-desc{font-size:0.78rem;color:var(--text2);line-height:1.4;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .product-footer{display:flex;align-items:center;justify-content:space-between}
+  .product-price{font-family:'Rajdhani',sans-serif;font-size:1.2rem;font-weight:700;color:var(--neon2)}
+  .add-btn{padding:0.35rem 0.8rem;background:rgba(124,92,252,0.2);border:1px solid rgba(124,92,252,0.4);border-radius:6px;color:var(--neon2);font-size:0.8rem;cursor:pointer;transition:all 0.2s}
+  .add-btn:hover{background:var(--neon);color:#fff;border-color:var(--neon)}
+
+  /* PRODUCT DETAIL */
+  .detail-page{padding:2rem}
+  .back-btn{display:flex;align-items:center;gap:6px;color:var(--text2);cursor:pointer;font-size:0.85rem;margin-bottom:1.5rem;background:none;border:none;transition:color 0.2s}
+  .back-btn:hover{color:var(--neon2)}
+  .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;max-width:900px}
+  .detail-img{background:linear-gradient(135deg,var(--bg3),var(--card2));border-radius:12px;border:1px solid var(--border);height:280px;display:flex;align-items:center;justify-content:center;font-size:5rem}
+  .detail-info h2{font-family:'Rajdhani',sans-serif;font-size:1.8rem;font-weight:700;margin-bottom:6px}
+  .detail-info p{color:var(--text2);font-size:0.9rem;line-height:1.6;margin-bottom:1.2rem}
+  .detail-price{font-family:'Rajdhani',sans-serif;font-size:2rem;font-weight:700;color:var(--neon2);margin-bottom:1.2rem}
+  .detail-features{margin-bottom:1.2rem}
+  .detail-features h4{font-size:0.8rem;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:8px}
+  .feature-item{display:flex;align-items:center;gap:8px;font-size:0.85rem;color:var(--text2);margin-bottom:5px}
+  .feature-dot{width:6px;height:6px;border-radius:50%;background:var(--neon);flex-shrink:0}
+  .buy-btn{width:100%;padding:0.85rem;background:linear-gradient(135deg,var(--neon),#6d28d9);border:none;border-radius:10px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:600;cursor:pointer;transition:all 0.2s;letter-spacing:0.5px}
+  .buy-btn:hover{opacity:0.85;transform:translateY(-1px)}
+
+  /* CART */
+  .cart-page{padding:2rem;max-width:700px;margin:0 auto}
+  .cart-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem;display:flex;align-items:center;gap:1rem;margin-bottom:0.75rem}
+  .cart-item-icon{font-size:2rem;width:50px;text-align:center}
+  .cart-item-info{flex:1}
+  .cart-item-name{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:1rem}
+  .cart-item-cat{font-size:0.75rem;color:var(--text3)}
+  .cart-item-price{font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;color:var(--neon2);margin-right:0.5rem}
+  .remove-btn{padding:0.3rem 0.6rem;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:6px;color:var(--red);cursor:pointer;font-size:0.75rem}
+  .cart-total{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.2rem;margin-top:1rem}
+  .total-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
+  .total-label{color:var(--text2);font-size:0.9rem}
+  .total-val{font-family:'Rajdhani',sans-serif;font-weight:600}
+  .total-final{border-top:1px solid var(--border);margin-top:8px;padding-top:10px;font-size:1.1rem}
+  .total-final .total-val{color:var(--neon2);font-size:1.3rem}
+  .checkout-btn{width:100%;margin-top:1rem;padding:0.85rem;background:linear-gradient(135deg,var(--neon),#6d28d9);border:none;border-radius:10px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+  .checkout-btn:hover{opacity:0.85}
+  .empty-cart{text-align:center;padding:4rem 2rem;color:var(--text2)}
+  .empty-cart .icon{font-size:3rem;margin-bottom:1rem}
+
+  /* CHECKOUT */
+  .checkout-page{padding:2rem;max-width:600px;margin:0 auto}
+  .form-section{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1rem}
+  .form-section h3{font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:600;margin-bottom:1rem;color:var(--neon2)}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .form-group{margin-bottom:12px}
+  .form-group label{display:block;font-size:0.78rem;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px}
+  .form-group input,.form-group select,.form-group textarea{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:0.6rem 0.75rem;color:var(--text);font-family:'Exo 2',sans-serif;font-size:0.9rem;outline:none;transition:border 0.2s}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--neon)}
+  .form-group select option{background:var(--bg3)}
+  .pay-methods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
+  .pay-method{padding:0.8rem;border:1px solid var(--border);border-radius:8px;cursor:pointer;text-align:center;transition:all 0.2s;font-size:0.85rem;color:var(--text2)}
+  .pay-method.selected{border-color:var(--neon);background:rgba(124,92,252,0.1);color:var(--neon2)}
+  .pay-icon{font-size:1.3rem;margin-bottom:4px}
+  .submit-order{width:100%;padding:0.9rem;background:linear-gradient(135deg,var(--neon),#6d28d9);border:none;border-radius:10px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+  .submit-order:hover{opacity:0.85}
+
+  /* SUCCESS */
+  .success-page{padding:4rem 2rem;text-align:center;max-width:500px;margin:0 auto}
+  .success-icon{font-size:4rem;margin-bottom:1rem}
+  .success-page h2{font-family:'Rajdhani',sans-serif;font-size:2rem;font-weight:700;color:var(--green);margin-bottom:0.5rem}
+  .success-page p{color:var(--text2);margin-bottom:2rem;line-height:1.6}
+  .order-info{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.2rem;text-align:left;margin-bottom:1.5rem}
+  .order-row{display:flex;justify-content:space-between;padding:4px 0;font-size:0.9rem}
+  .order-row span:first-child{color:var(--text2)}
+  .dl-btn{display:inline-flex;align-items:center;gap:8px;padding:0.7rem 1.5rem;background:rgba(34,211,238,0.1);border:1px solid rgba(34,211,238,0.3);border-radius:8px;color:var(--cyan);cursor:pointer;font-size:0.9rem;transition:all 0.2s}
+  .dl-btn:hover{background:rgba(34,211,238,0.2)}
+
+  /* ADMIN */
+  .admin-page{padding:2rem;max-width:1000px}
+  .admin-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+  .admin-title{font-family:'Rajdhani',sans-serif;font-size:1.8rem;font-weight:700}
+  .admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+  .admin-stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem;text-align:center}
+  .admin-stat-val{font-family:'Rajdhani',sans-serif;font-size:1.8rem;font-weight:700;color:var(--neon2)}
+  .admin-stat-label{font-size:0.75rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px}
+  .admin-section{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem}
+  .admin-section-title{font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:600;margin-bottom:1.2rem;color:var(--cyan)}
+  .admin-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .admin-form-group{margin-bottom:10px}
+  .admin-form-group label{display:block;font-size:0.75rem;color:var(--text2);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px}
+  .admin-form-group input,.admin-form-group select,.admin-form-group textarea{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:0.55rem 0.75rem;color:var(--text);font-family:'Exo 2',sans-serif;font-size:0.85rem;outline:none;transition:border 0.2s}
+  .admin-form-group input:focus,.admin-form-group select:focus,.admin-form-group textarea:focus{border-color:var(--cyan)}
+  .admin-form-group textarea{resize:vertical;min-height:70px}
+  .admin-form-group select option{background:var(--bg3)}
+  .upload-box{border:1.5px dashed var(--border2);border-radius:8px;padding:1.2rem;text-align:center;cursor:pointer;transition:all 0.2s;color:var(--text3);font-size:0.85rem;background:var(--bg3)}
+  .upload-box:hover{border-color:var(--cyan);color:var(--cyan)}
+  .upload-box input{display:none}
+  .add-product-btn{padding:0.65rem 1.5rem;background:rgba(34,211,238,0.1);border:1px solid rgba(34,211,238,0.4);border-radius:8px;color:var(--cyan);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:0.95rem;font-weight:600;transition:all 0.2s}
+  .add-product-btn:hover{background:rgba(34,211,238,0.2)}
+  .products-list{display:flex;flex-direction:column;gap:8px}
+  .admin-product-row{display:flex;align-items:center;gap:12px;padding:0.75rem 1rem;background:var(--bg3);border:1px solid var(--border);border-radius:8px}
+  .apr-icon{font-size:1.3rem;width:32px;text-align:center}
+  .apr-info{flex:1}
+  .apr-name{font-size:0.9rem;font-weight:500}
+  .apr-meta{font-size:0.75rem;color:var(--text3)}
+  .apr-price{font-family:'Rajdhani',sans-serif;font-weight:700;color:var(--neon2);margin-right:8px}
+  .apr-del{padding:0.3rem 0.6rem;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:6px;color:var(--red);cursor:pointer;font-size:0.75rem;transition:all 0.2s}
+  .apr-del:hover{background:rgba(239,68,68,0.2)}
+  .msg{padding:0.6rem 1rem;border-radius:8px;font-size:0.85rem;margin-top:0.5rem;display:none}
+  .msg.success{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:var(--green)}
+  .msg.error{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--red)}
+
+  @media(max-width:600px){
+    .detail-grid{grid-template-columns:1fr}
+    .admin-stats{grid-template-columns:repeat(2,1fr)}
+    .admin-form-row,.form-row{grid-template-columns:1fr}
+    .hero h1{font-size:2rem}
+  }
+</style>
+
+<nav>
+  <div class="logo" onclick="showPage('shop')">
+    <img src="/mnt/user-data/uploads/BD_Script_logó_és_emblema.png" alt="BD Script" onerror="this.style.display='none'">
+    <span class="logo-text">BD Script</span>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showPage('shop');setActive(this)">Áruház</button>
+    <button class="nav-link" onclick="showPage('cart');setActive(this)">Kosár</button>
+  </div>
+  <div class="nav-right">
+    <button class="cart-btn" onclick="showPage('cart');setActive(document.querySelectorAll('.nav-link')[1])">
+      🛒 Kosár <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <button class="admin-btn" onclick="showPage('admin')">⚙ Admin</button>
+  </div>
+</nav>
+
+<!-- SHOP PAGE -->
+<div class="page active" id="page-shop">
+  <div class="hero">
+    <h1>Prémium FiveM<br><span>Scriptek & Szerverek</span></h1>
+    <p>Professzionális scriptek, roleplay szerverek és egyéb megoldások a legjobb minőségben.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num" id="statProducts">0</div><div class="stat-label">Termék</div></div>
+      <div class="stat"><div class="stat-num">150+</div><div class="stat-label">Vásárló</div></div>
+      <div class="stat"><div class="stat-num">4.9★</div><div class="stat-label">Értékelés</div></div>
+    </div>
+  </div>
+  <div class="cats" id="catTabs"></div>
+  <div class="products-section">
+    <div class="section-title" id="sectionTitle">Összes termék</div>
+    <div class="grid" id="productsGrid"></div>
+  </div>
+</div>
+
+<!-- DETAIL PAGE -->
+<div class="page" id="page-detail">
+  <div class="detail-page">
+    <button class="back-btn" onclick="showPage('shop')">← Vissza</button>
+    <div class="detail-grid">
+      <div class="detail-img" id="detailImg">📦</div>
+      <div class="detail-info">
+        <div class="product-cat-tag" id="detailCat"></div>
+        <h2 id="detailName"></h2>
+        <p id="detailDesc"></p>
+        <div class="detail-features">
+          <h4>Tartalmaz</h4>
+          <div id="detailFeatures"></div>
+        </div>
+        <div class="detail-price" id="detailPrice"></div>
+        <button class="buy-btn" id="detailBuyBtn">🛒 Kosárba &nbsp;— Megvásárlom</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CART PAGE -->
+<div class="page" id="page-cart">
+  <div class="cart-page">
+    <button class="back-btn" onclick="showPage('shop')">← Vissza a boltba</button>
+    <div class="section-title">Kosár</div>
+    <div id="cartItems"></div>
+    <div id="cartSummary"></div>
+  </div>
+</div>
+
+<!-- CHECKOUT PAGE -->
+<div class="page" id="page-checkout">
+  <div class="checkout-page">
+    <button class="back-btn" onclick="showPage('cart')">← Vissza a kosárhoz</button>
+    <div class="section-title">Megrendelés</div>
+    <div class="form-section">
+      <h3>👤 Személyes adatok</h3>
+      <div class="form-row">
+        <div class="form-group"><label>Keresztnév</label><input type="text" id="co-fname" placeholder="Péter"></div>
+        <div class="form-group"><label>Vezetéknév</label><input type="text" id="co-lname" placeholder="Kovács"></div>
+      </div>
+      <div class="form-group"><label>Email cím</label><input type="email" id="co-email" placeholder="pelda@email.com"></div>
+      <div class="form-group"><label>Discord felhasználónév</label><input type="text" id="co-discord" placeholder="felhasznalo#0000"></div>
+      <div class="form-group"><label>FiveM azonosító / Steam64 (opcionális)</label><input type="text" id="co-fivem" placeholder="steam:xxx..."></div>
+    </div>
+    <div class="form-section">
+      <h3>💳 Fizetési mód</h3>
+      <div class="pay-methods">
+        <div class="pay-method selected" onclick="selectPay(this,'card')"><div class="pay-icon">💳</div>Bankkártya</div>
+        <div class="pay-method" onclick="selectPay(this,'paypal')"><div class="pay-icon">🅿</div>PayPal</div>
+      </div>
+      <div id="cardFields">
+        <div class="form-group"><label>Kártyaszám</label><input type="text" id="co-card" placeholder="1234 5678 9012 3456" maxlength="19"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Lejárat</label><input type="text" id="co-exp" placeholder="MM/ÉÉ" maxlength="5"></div>
+          <div class="form-group"><label>CVV</label><input type="text" id="co-cvv" placeholder="123" maxlength="3"></div>
+        </div>
+      </div>
+      <div id="paypalFields" style="display:none">
+        <div class="form-group"><label>PayPal email</label><input type="email" id="co-pp" placeholder="paypal@email.com"></div>
+      </div>
+    </div>
+    <div class="form-section">
+      <h3>📋 Összesítő</h3>
+      <div id="checkoutSummary"></div>
+    </div>
+    <button class="submit-order" onclick="placeOrder()">✓ Megrendelés leadása</button>
+  </div>
+</div>
+
+<!-- SUCCESS PAGE -->
+<div class="page" id="page-success">
+  <div class="success-page">
+    <div class="success-icon">✅</div>
+    <h2>Sikeres vásárlás!</h2>
+    <p>Köszönjük a megrendelést! A termék(ek) letöltési linkjét és az aktiválási adatokat az alábbi email címre küldjük el.</p>
+    <div class="order-info" id="successInfo"></div>
+    <button class="dl-btn" onclick="showPage('shop')">🏠 Vissza a boltba</button>
+  </div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div class="page" id="page-admin">
+  <div class="admin-page">
+    <div class="admin-header">
+      <div class="admin-title">⚙ Admin Panel</div>
+      <button class="back-btn" onclick="showPage('shop')">← Vissza a boltba</button>
+    </div>
+    <div class="admin-stats">
+      <div class="admin-stat"><div class="admin-stat-val" id="aStatProducts">0</div><div class="admin-stat-label">Termék</div></div>
+      <div class="admin-stat"><div class="admin-stat-val" id="aStatOrders">0</div><div class="admin-stat-label">Rendelés</div></div>
+      <div class="admin-stat"><div class="admin-stat-val" id="aStatRevenue">0 Ft</div><div class="admin-stat-label">Bevétel</div></div>
+      <div class="admin-stat"><div class="admin-stat-val">4.9★</div><div class="admin-stat-label">Értékelés</div></div>
+    </div>
+    <div class="admin-section">
+      <div class="admin-section-title">+ Új termék hozzáadása</div>
+      <div class="admin-form-row">
+        <div class="admin-form-group"><label>Termék neve</label><input type="text" id="a-name" placeholder="pl. Police Script"></div>
+        <div class="admin-form-group"><label>Kategória</label>
+          <select id="a-cat">
+            <option value="Script">🔧 Script</option>
+            <option value="Roleplay Szerver">🏙 Roleplay Szerver</option>
+            <option value="Military Szerver">🎖 Military Szerver</option>
+            <option value="PVP/DM Szerver">⚔ PVP/DM Szerver</option>
+          </select>
+        </div>
+      </div>
+      <div class="admin-form-row">
+        <div class="admin-form-group"><label>Ár (Ft)</label><input type="number" id="a-price" placeholder="4990"></div>
+        <div class="admin-form-group"><label>Jelvény (opcionális)</label>
+          <select id="a-badge">
+            <option value="">— Nincs —</option>
+            <option value="new">🔵 Új</option>
+            <option value="hot">🔴 Népszerű</option>
+            <option value="sale">🟡 Akció</option>
+          </select>
+        </div>
+      </div>
+      <div class="admin-form-group"><label>Leírás</label><textarea id="a-desc" placeholder="Rövid termékleírás..."></textarea></div>
+      <div class="admin-form-group"><label>ZIP fájl feltöltése</label>
+        <label class="upload-box">
+          <input type="file" id="a-zip" accept=".zip,.rar">
+          <span id="zipLabel">📁 Kattints vagy húzd ide a ZIP fájlt</span>
+        </label>
+      </div>
+      <div class="admin-form-group"><label>Logó / kép feltöltése</label>
+        <label class="upload-box">
+          <input type="file" id="a-img" accept="image/*">
+          <span id="imgLabel">🖼 Kattints vagy húzd ide a képet</span>
+        </label>
+      </div>
+      <button class="add-product-btn" onclick="adminAddProduct()">+ Termék hozzáadása</button>
+      <div class="msg" id="adminMsg"></div>
+    </div>
+    <div class="admin-section">
+      <div class="admin-section-title">📦 Termékek kezelése</div>
+      <div class="products-list" id="adminProductsList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATS = ['Összes','Script','Roleplay Szerver','Military Szerver','PVP/DM Szerver'];
+const CAT_ICONS = {'Összes':'🏪','Script':'🔧','Roleplay Szerver':'🏙','Military Szerver':'🎖','PVP/DM Szerver':'⚔'};
+const EMOJIS = {'Script':'🔧','Roleplay Szerver':'🏙','Military Szerver':'🎖','PVP/DM Szerver':'⚔'};
+const BADGE_CLASSES = {new:'badge-new',hot:'badge-hot',sale:'badge-sale'};
+const BADGE_LABELS = {new:'ÚJ',hot:'🔥 HOT',sale:'AKCIÓ'};
+
+let products = [];
+
+let cart = [];
+let currentPay = 'card';
+let totalOrders = 0;
+let totalRevenue = 0;
+let currentCat = 'Összes';
+let currentProduct = null;
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  if(p==='shop')renderShop();
+  if(p==='cart')renderCart();
+  if(p==='checkout')renderCheckoutSummary();
+  if(p==='admin')renderAdmin();
+  window.scrollTo(0,0);
+}
+
+function setActive(el){
+  document.querySelectorAll('.nav-link').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function renderShop(){
+  renderCats();
+  renderProducts();
+  document.getElementById('statProducts').textContent=products.length;
+}
+
+function renderCats(){
+  const c=document.getElementById('catTabs');
+  c.innerHTML=CATS.map(cat=>`<div class="cat-tab${cat===currentCat?' active':''}" onclick="filterCat('${cat}')">${CAT_ICONS[cat]||'📦'} ${cat}</div>`).join('');
+}
+
+function filterCat(cat){
+  currentCat=cat;
+  renderCats();
+  renderProducts();
+  document.getElementById('sectionTitle').textContent=cat==='Összes'?'Összes termék':cat;
+}
+
+function renderProducts(){
+  const filtered=currentCat==='Összes'?products:products.filter(p=>p.cat===currentCat);
+  const g=document.getElementById('productsGrid');
+  if(!filtered.length){g.innerHTML='<div style="color:var(--text2);padding:2rem;grid-column:1/-1">Ebben a kategóriában még nincs termék.</div>';return;}
+  g.innerHTML=filtered.map(p=>`
+    <div class="product-card" onclick="openDetail(${p.id})">
+      <div class="product-img">
+        ${p.imgData?`<img src="${p.imgData}" style="width:100%;height:100%;object-fit:cover">`:EMOJIS[p.cat]||'📦'}
+        ${p.badge?`<span class="product-badge ${BADGE_CLASSES[p.badge]}">${BADGE_LABELS[p.badge]}</span>`:''}
+      </div>
+      <div class="product-info">
+        <div class="product-cat-tag">${p.cat}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-footer">
+          <span class="product-price">${p.price.toLocaleString('hu-HU')} Ft</span>
+          <button class="add-btn" onclick="event.stopPropagation();addToCart(${p.id})">+ Kosár</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function openDetail(id){
+  currentProduct=products.find(p=>p.id===id);
+  if(!currentProduct)return;
+  document.getElementById('detailImg').innerHTML=currentProduct.imgData?`<img src="${currentProduct.imgData}" style="width:100%;height:100%;object-fit:cover;border-radius:12px">`:EMOJIS[currentProduct.cat]||'📦';
+  document.getElementById('detailCat').textContent=currentProduct.cat;
+  document.getElementById('detailName').textContent=currentProduct.name;
+  document.getElementById('detailDesc').textContent=currentProduct.desc;
+  document.getElementById('detailPrice').textContent=currentProduct.price.toLocaleString('hu-HU')+' Ft';
+  document.getElementById('detailFeatures').innerHTML=(currentProduct.features||[]).map(f=>`<div class="feature-item"><div class="feature-dot"></div>${f}</div>`).join('');
+  document.getElementById('detailBuyBtn').onclick=()=>{addToCart(currentProduct.id);showPage('cart');};
+  showPage('detail');
+}
+
+function addToCart(id){
+  const p=products.find(x=>x.id===id);
+  if(!p)return;
+  if(!cart.find(x=>x.id===id))cart.push({...p});
+  updateCartCount();
+}
+
+function updateCartCount(){
+  document.getElementById('cartCount').textContent=cart.length;
+}
+
+function renderCart(){
+  const ci=document.getElementById('cartItems');
+  const cs=document.getElementById('cartSummary');
+  if(!cart.length){
+    ci.innerHTML='<div class="empty-cart"><div class="icon">🛒</div><div>A kosarad üres</div></div>';
+    cs.innerHTML='';
+    return;
+  }
+  ci.innerHTML=cart.map(p=>`
+    <div class="cart-item">
+      <div class="cart-item-icon">${EMOJIS[p.cat]||'📦'}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${p.name}</div>
+        <div class="cart-item-cat">${p.cat}</div>
+      </div>
+      <span class="cart-item-price">${p.price.toLocaleString('hu-HU')} Ft</span>
+      <button class="remove-btn" onclick="removeFromCart(${p.id})">Törlés</button>
+    </div>`).join('');
+  const total=cart.reduce((s,p)=>s+p.price,0);
+  cs.innerHTML=`
+    <div class="cart-total">
+      ${cart.map(p=>`<div class="total-row"><span class="total-label">${p.name}</span><span class="total-val">${p.price.toLocaleString('hu-HU')} Ft</span></div>`).join('')}
+      <div class="total-row total-final"><span class="total-label" style="font-size:1rem;color:var(--text)">Összesen</span><span class="total-val">${total.toLocaleString('hu-HU')} Ft</span></div>
+    </div>
+    <button class="checkout-btn" onclick="showPage('checkout')">Megrendelés →</button>`;
+}
+
+function removeFromCart(id){
+  cart=cart.filter(x=>x.id!==id);
+  updateCartCount();
+  renderCart();
+}
+
+function renderCheckoutSummary(){
+  const total=cart.reduce((s,p)=>s+p.price,0);
+  document.getElementById('checkoutSummary').innerHTML=`
+    ${cart.map(p=>`<div class="total-row"><span class="total-label">${p.name}</span><span class="total-val">${p.price.toLocaleString('hu-HU')} Ft</span></div>`).join('')}
+    <div class="total-row total-final"><span class="total-label" style="color:var(--text)">Végösszeg</span><span class="total-val">${total.toLocaleString('hu-HU')} Ft</span></div>`;
+}
+
+function selectPay(el,type){
+  currentPay=type;
+  document.querySelectorAll('.pay-method').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('cardFields').style.display=type==='card'?'block':'none';
+  document.getElementById('paypalFields').style.display=type==='paypal'?'block':'none';
+}
+
+function placeOrder(){
+  const fname=document.getElementById('co-fname').value.trim();
+  const lname=document.getElementById('co-lname').value.trim();
+  const email=document.getElementById('co-email').value.trim();
+  const discord=document.getElementById('co-discord').value.trim();
+  if(!fname||!lname||!email||!discord){alert('Kérjük töltsd ki az összes kötelező mezőt!');return;}
+  if(!email.includes('@')){alert('Érvénytelen email cím!');return;}
+  const total=cart.reduce((s,p)=>s+p.price,0);
+  totalOrders++;
+  totalRevenue+=total;
+  const orderId='BD-'+Date.now().toString().slice(-6);
+  document.getElementById('successInfo').innerHTML=`
+    <div class="order-row"><span>Rendelés száma</span><span style="color:var(--neon2);font-weight:600">${orderId}</span></div>
+    <div class="order-row"><span>Név</span><span>${fname} ${lname}</span></div>
+    <div class="order-row"><span>Email</span><span>${email}</span></div>
+    <div class="order-row"><span>Discord</span><span>${discord}</span></div>
+    <div class="order-row"><span>Összeg</span><span style="color:var(--green);font-weight:600">${total.toLocaleString('hu-HU')} Ft</span></div>`;
+  cart=[];
+  updateCartCount();
+  showPage('success');
+}
+
+function adminAddProduct(){
+  const name=document.getElementById('a-name').value.trim();
+  const cat=document.getElementById('a-cat').value;
+  const price=parseInt(document.getElementById('a-price').value);
+  const badge=document.getElementById('a-badge').value;
+  const desc=document.getElementById('a-desc').value.trim();
+  const zipFile=document.getElementById('a-zip').files[0];
+  const imgFile=document.getElementById('a-img').files[0];
+  const msg=document.getElementById('adminMsg');
+  if(!name||!price||!desc){showMsg(msg,'Kérjük töltsd ki a kötelező mezőket!','error');return;}
+  if(!zipFile){showMsg(msg,'Kérjük töltsd fel a ZIP fájlt!','error');return;}
+  const newProduct={id:Date.now(),name,cat,price,desc,badge,features:['Letöltés ZIP formátumban','Telepítési útmutató','Support Discord-on'],zipName:zipFile.name};
+  if(imgFile){
+    const r=new FileReader();
+    r.onload=e=>{newProduct.imgData=e.target.result;finalizeAdd(newProduct,msg);};
+    r.readAsDataURL(imgFile);
+  }else{finalizeAdd(newProduct,msg);}
+}
+
+function finalizeAdd(p,msg){
+  products.push(p);
+  document.getElementById('a-name').value='';
+  document.getElementById('a-price').value='';
+  document.getElementById('a-desc').value='';
+  document.getElementById('a-zip').value='';
+  document.getElementById('a-img').value='';
+  document.getElementById('zipLabel').textContent='📁 Kattints vagy húzd ide a ZIP fájlt';
+  document.getElementById('imgLabel').textContent='🖼 Kattints vagy húzd ide a képet';
+  showMsg(msg,'✓ Termék sikeresen hozzáadva!','success');
+  renderAdmin();
+  document.getElementById('statProducts').textContent=products.length;
+}
+
+function showMsg(el,text,type){
+  el.textContent=text;el.className='msg '+type;el.style.display='block';
+  setTimeout(()=>el.style.display='none',3000);
+}
+
+function adminDeleteProduct(id){
+  if(!confirm('Biztosan törölni szeretnéd ezt a terméket?'))return;
+  products=products.filter(p=>p.id!==id);
+  cart=cart.filter(p=>p.id!==id);
+  updateCartCount();
+  renderAdmin();
+  document.getElementById('statProducts').textContent=products.length;
+}
+
+function renderAdmin(){
+  document.getElementById('aStatProducts').textContent=products.length;
+  document.getElementById('aStatOrders').textContent=totalOrders;
+  document.getElementById('aStatRevenue').textContent=totalRevenue.toLocaleString('hu-HU')+' Ft';
+  document.getElementById('adminProductsList').innerHTML=products.map(p=>`
+    <div class="admin-product-row">
+      <div class="apr-icon">${EMOJIS[p.cat]||'📦'}</div>
+      <div class="apr-info">
+        <div class="apr-name">${p.name}</div>
+        <div class="apr-meta">${p.cat}${p.zipName?' · '+p.zipName:''}</div>
+      </div>
+      <span class="apr-price">${p.price.toLocaleString('hu-HU')} Ft</span>
+      <button class="apr-del" onclick="adminDeleteProduct(${p.id})">Törlés</button>
+    </div>`).join('');
+}
+
+document.getElementById('a-zip').addEventListener('change',function(){
+  document.getElementById('zipLabel').textContent='✓ '+this.files[0].name;
+});
+document.getElementById('a-img').addEventListener('change',function(){
+  document.getElementById('imgLabel').textContent='✓ '+this.files[0].name;
+});
+
+renderShop();
+updateCartCount();
+</script>
